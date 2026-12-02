@@ -6,7 +6,7 @@ description: >-
 
 # 🛠️ Create an Account
 
-There are two ways to create an account with TestFiesta. Creating an account by yourself, or joining by Invitation. This page will go over both methods.&#x20;
+There are two ways to create an account with TestFiesta. Creating an account by yourself, or joining by Invitation. This page will go over both methods.
 
 ## Create an Account Yourself
 
@@ -23,11 +23,11 @@ Visit the [TestFiesta homepage](https://www.testfiesta.com/) and click the "Sign
 <summary>Step 2: Enter Your Details</summary>
 
 * **Name:** Enter your first and last name as it will appear in your profile.
-*   **Email:**&#x20;
+*   **Email:**
 
     * Provide a valid email address that will be used as the login for your account
 
-    &#x20;      OR
+    OR
 
     * Signup using OAuth through your Google account
 
@@ -73,7 +73,7 @@ Create a strong password that meets the required criteria (minimum 8 characters,
 
 <details>
 
-<summary>Step 7: Create your organization (Optional)  </summary>
+<summary>Step 7: Create your organization (Optional)</summary>
 
 Enter your organization name and press the "Create Organization" button. You may also skip this step and create an Organization later. To see where and how to create an Organization click [here](../../account-settings/personal-workspace/creating-an-organization/)
 
@@ -83,9 +83,9 @@ Enter your organization name and press the "Create Organization" button. You may
 
 <details>
 
-<summary>Step 8: Set up two factor authentication (Optional) </summary>
+<summary>Step 8: Set up two factor authentication (Optional)</summary>
 
-You can set up two-factor authentication or you can skip for now.  To see how to set up two-factor authentication click [here](broken-reference)
+You can set up two-factor authentication or you can skip for now. To see how to set up two-factor authentication click [here](https://github.com/testfiesta/testfiesta-docs/blob/main/getting-started/create-an-account/broken-reference/README.md)
 
 </details>
 
@@ -95,13 +95,13 @@ You can set up two-factor authentication or you can skip for now.  To see how to
 
 <summary>Step 1: Click invitation link to TestFiesta</summary>
 
-When getting an invitation to TestFiesta by an Organization, you'll receive an email with a sign up link (make sure to check your spam folder). Click that link and it will bring you to TestFiesta to complete your registration.&#x20;
+When getting an invitation to TestFiesta by an Organization, you'll receive an email with a sign up link (make sure to check your spam folder). Click that link and it will bring you to TestFiesta to complete your registration.
 
 </details>
 
 <details>
 
-<summary>Step 2: Enter your email and create your password </summary>
+<summary>Step 2: Enter your email and create your password</summary>
 
 The inviting organization will have filled out some information for you, such as your first name and last name. You will need to enter your email and create password that meets the required criteria (minimum 8 characters, including a mix of letters, numbers, and symbols).
 
@@ -111,9 +111,9 @@ The inviting organization will have filled out some information for you, such as
 
 <details>
 
-<summary>Step 3: Set up two factor authentication (Optional) </summary>
+<summary>Step 3: Set up two factor authentication (Optional)</summary>
 
-You can set up two-factor authentication or you can skip for now.  To see how to set up two-factor authentication click [here](broken-reference)
+You can set up two-factor authentication or you can skip for now. To see how to set up two-factor authentication click [here](https://github.com/testfiesta/testfiesta-docs/blob/main/getting-started/create-an-account/broken-reference/README.md)
 
 </details>
 
@@ -121,6 +121,6 @@ You can set up two-factor authentication or you can skip for now.  To see how to
 If you join TestFiesta through an invitation, you may be required to set up two-factor authentication by your organization
 {% endhint %}
 
-You have your account! Now you can explore TestFiesta's many features.&#x20;
+You have your account! Now you can explore TestFiesta's many features.
 
-Whenever you come back to TestFiesta you can easily Log in with your email and password, which we will show you on the next page.&#x20;
+Whenever you come back to TestFiesta you can easily Log in with your email and password, which we will show you on the next page.

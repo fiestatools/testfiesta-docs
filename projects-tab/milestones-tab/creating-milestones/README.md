@@ -9,7 +9,7 @@ description: >-
 
 <details>
 
-<summary>Step 1: Enter the Milestone info page </summary>
+<summary>Step 1: Enter the Milestone info page</summary>
 
 On the Milestones tab of your Project click on the "Create Milestone +" button. Then input the Milestone information. This includes the following:
 
@@ -33,7 +33,7 @@ From the Milestone information page, click on the "Test Activities" button to br
 <figure><img src="../../../.gitbook/assets/328_Milestones 28_Create milestone - Milestone info (3).png" alt=""><figcaption><p>It is advised to add Test Activities before generating a Milestone.</p></figcaption></figure>
 
 {% hint style="info" %}
-Check out the following sections for more details on how to add Test Activities including [Test Runs](adding-test-runs-to-milestones.md) & [Test Plans](broken-reference).&#x20;
+Check out the following sections for more details on how to add Test Activities including [Test Runs](adding-test-runs-to-milestones.md) & [Test Plans](https://github.com/testfiesta/testfiesta-docs/blob/main/projects-tab/milestones-tab/creating-milestones/broken-reference/README.md).
 {% endhint %}
 
 <details>
@@ -44,6 +44,6 @@ After adding Test Runs or Test Plans to a Milestone and generating it, it will a
 
 </details>
 
-<figure><img src="../../../.gitbook/assets/337_Milestones 36_Milestones - Open - expanded menu (2).png" alt=""><figcaption><p>A confirmation toaster will appear notifying you of the newly created Milestone. It will now appear in your table view. </p></figcaption></figure>
+<figure><img src="../../../.gitbook/assets/337_Milestones 36_Milestones - Open - expanded menu (2).png" alt=""><figcaption><p>A confirmation toaster will appear notifying you of the newly created Milestone. It will now appear in your table view.</p></figcaption></figure>
 
-You have created your first Milestone, now you can add Test Activities! Let's start with Test Runs. To find the ones you want quickly, you can filter them. Click "Next" to learn how to filter Test Runs for Milestones.&#x20;
+You have created your first Milestone, now you can add Test Activities! Let's start with Test Runs. To find the ones you want quickly, you can filter them. Click "Next" to learn how to filter Test Runs for Milestones.

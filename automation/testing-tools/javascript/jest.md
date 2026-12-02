@@ -1,3 +1,26 @@
+---
+layout:
+  width: default
+  title:
+    visible: true
+  description:
+    visible: true
+  tableOfContents:
+    visible: true
+  outline:
+    visible: true
+  pagination:
+    visible: true
+  metadata:
+    visible: true
+  tags:
+    visible: true
+  actions:
+    visible: true
+  anchors:
+    visible: true
+---
+
 # Jest
 
 <div align="center" data-full-width="false"><figure><img src="../../../.gitbook/assets/jest-js-icon (1).svg" alt="" width="299"><figcaption></figcaption></figure></div>
