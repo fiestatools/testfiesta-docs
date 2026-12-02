@@ -325,3 +325,4 @@
 * [Getting Started](api/getting-started.md)
 * [Core API Endpoints](api/api-endpoints.md)
 * [TestRail API Shim](api/testrail-api-shim.md)
+* [MCP Server](api/mcp-server.md)

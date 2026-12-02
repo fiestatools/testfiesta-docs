@@ -2,6 +2,13 @@
 
 TestFiesta provides a RESTful API that allows you to programmatically interact with your test cases, test runs, and other resources. This guide will help you get started with using our API.
 
+TestFiesta also offers:
+
+* A [TestRail API Shim](testrail-api-shim.md), so existing TestRail scripts work unchanged.
+* An [MCP Server](mcp-server.md), so AI assistants and agents such as Claude, Cursor and VS Code can work with your TestFiesta data.
+
+All three use the same API tokens.
+
 ## Authentication
 
 All API requests must be authenticated using an API token. This token should be included in the `Authorization` header of your HTTP requests using the Bearer authentication scheme:
@@ -80,6 +87,33 @@ Here is the example response:
 }
 ```
 
+## Changing links between items
+
+Updates to test runs, test plans and milestones change their links with explicit **add** and **remove** fields. Links you don't mention are left as they are.
+
+| Endpoint | Fields |
+| --- | --- |
+| `PATCH /v1/{handle}/projects/{key}/runs/{id}` | `addCaseRefs` / `removeCaseRefs`, `addMilestoneUids` / `removeMilestoneUids`, `addPlanUids` / `removePlanUids`, `addTagUids` / `removeTagUids` |
+| `PATCH /v1/{handle}/projects/{key}/milestones/{id}` | `addRunUids` / `removeRunUids`, `addPlanUids` / `removePlanUids`, `addTagUids` / `removeTagUids` |
+| `PATCH /v1/{handle}/projects/{key}/plans/{id}` | `addRunUids` / `removeRunUids`, `addMilestoneUids` / `removeMilestoneUids`, `addTagUids` / `removeTagUids` |
+
+For example, to link a run to milestone 7 and drop tag 3:
+
+```http
+PATCH /v1/{handle}/projects/{key}/runs/42
+```
+
+```json
+{ "addMilestoneUids": [7], "removeTagUids": [3] }
+```
+
+A few rules:
+
+* Test cases are referenced by their reference number (`testCaseRef`), which stays the same across a case's versions. Creating a run takes `caseRefs`.
+* Adding a run to a test plan copies it into the plan. To remove it later, use the UID of the copy.
+* The earlier list fields (`caseUids`, `milestoneUids`, `runUids`, `planIds`, `runIds`, `tagUids` on these updates, and `caseUids` when creating a run) are no longer accepted and return `422`.
+
 ## Next Steps
 
 * Check out our [API Endpoints](api-endpoints.md) documentation for detailed information about available endpoints.
+* Connect an AI assistant with the [MCP Server](mcp-server.md).

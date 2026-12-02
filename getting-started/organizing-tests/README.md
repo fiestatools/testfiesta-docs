@@ -15,7 +15,7 @@ Arrange your test cases into Test Folders , allowing for easy access and managem
 
 <summary>Test Folders</summary>
 
-Think of these as your personal file organizer but for tests. You can set up folders and sub-folders in a tree-like structure, similar to how you would organize files on your computer. Create as many Test Folders as you need, and don't worry about putting a test in just one place—tests can be in multiple folders. This setup makes it a breeze to manage your tests and pull them up quickly when you need them for Test Runs. Visit the [Test Folders](../../projects-tab/test-cases-tab/test-folders.md) section to learn more.
+Think of these as your personal file organizer but for tests. You can set up folders and sub-folders in a tree-like structure, similar to how you would organize files on your computer. Create as many Test Folders as you need, and each test case lives in exactly one folder, so your folders always give a clear, single home for every test. This setup makes it a breeze to manage your tests and pull them up quickly when you need them for Test Runs. Visit the [Test Folders](../../projects-tab/test-cases-tab/test-folders.md) section to learn more.
 
 </details>
 
