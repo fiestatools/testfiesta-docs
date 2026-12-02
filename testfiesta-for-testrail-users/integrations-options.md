@@ -5,7 +5,7 @@ description: >-
   transitioning to a more flexible platform.
 ---
 
-# Integrations For TestRail Users
+# Integrations Options
 
 ## Setting Up Integrations
 
@@ -18,7 +18,7 @@ These integrations streamline workflows, mirroring TestRail’s capabilities whi
 * **Purpose:** Link TestFiesta to Jira or GitHub to manage defects directly from test executions, similar to TestRail’s defect plugins but with a more intuitive workflow.
 * **Setup:**
   1. Navigate to Admin > Integrations in TestFiesta.
-  2. Select Jira or GitHub and enter your account credentials (e.g., Jira API token or GitHub personal access token; see [docs.testfiesta.com/integrations](https://docs.testfiesta.com/integrations)).
+  2. Select Jira or GitHub and enter your account credentials (e.g., Jira API token or GitHub personal access token).
   3. Map defect fields (e.g., title, description) to ensure consistency with TestFiesta’s test execution data.
   4. Test the integration by creating a defect from a failed test execution—bugs link automatically to the execution, viewable in the Defects tab or the external tool.
 * **Benefits:** Defects created during testing open directly in Jira or GitHub, with full details (e.g., comments, attachments) preserved. Supports standalone defect logging outside executions.
