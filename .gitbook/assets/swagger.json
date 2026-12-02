@@ -13,6 +13,9 @@
 						"type": "number",
 						"format": "double"
 					},
+					"cursor": {
+						"type": "string"
+					},
 					"offset": {
 						"type": "number",
 						"format": "double"
@@ -30,6 +33,17 @@
 							"desc"
 						]
 					},
+					"queryType": {
+						"type": "string",
+						"enum": [
+							"count",
+							"list",
+							"onlyUids"
+						]
+					},
+					"entityType": {
+						"type": "string"
+					},
 					"name": {
 						"type": "string"
 					},
@@ -46,29 +60,26 @@
 						"type": "string"
 					}
 				},
-				"required": [
-					"limit",
-					"offset"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"CustomFieldDataType": {
 				"type": "string",
 				"enum": [
+					"short_text",
 					"text",
 					"radio",
 					"date",
 					"step",
 					"attachment",
 					"link",
+					"multi",
 					"checkbox",
 					"dropdown",
 					"none"
 				]
 			},
-			"TemplateField": {
-				"description": "Represents a single custom field within a template.",
+			"CustomTemplateField": {
 				"properties": {
 					"id": {
 						"type": "string"
@@ -76,10 +87,6 @@
 					"name": {
 						"type": "string",
 						"description": "The name of the custom template field."
-					},
-					"dataType": {
-						"$ref": "#/components/schemas/CustomFieldDataType",
-						"description": "The data type of the custom template field."
 					},
 					"defaultValue": {
 						"type": "string",
@@ -94,15 +101,112 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"isTemplateField": {
+						"type": "boolean",
+						"description": "Indicates whether this field was imported from a template (true) or added manually (false)."
+					},
+					"uuid": {
+						"type": "string",
+						"description": "UUID for backwards compatibility with template field matching.\nUsed to match case fields with template fields when available."
+					},
+					"isSystem": {
+						"type": "boolean",
+						"enum": [
+							false
+						],
+						"nullable": false
+					},
+					"dataType": {
+						"$ref": "#/components/schemas/CustomFieldDataType",
+						"description": "The data type of the custom template field. Required for custom fields."
 					}
 				},
 				"required": [
-					"id",
 					"name",
 					"dataType"
 				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"TemplateFieldType": {
+				"type": "string",
+				"enum": [
+					"generalInfo",
+					"results",
+					"details"
+				]
+			},
+			"SystemTemplateField": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string",
+						"description": "The name of the custom template field."
+					},
+					"defaultValue": {
+						"type": "string",
+						"description": "The default value of the custom template field."
+					},
+					"value": {
+						"type": "string",
+						"description": "The value of the custom template field."
+					},
+					"options": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"isTemplateField": {
+						"type": "boolean",
+						"description": "Indicates whether this field was imported from a template (true) or added manually (false)."
+					},
+					"uuid": {
+						"type": "string",
+						"description": "UUID for backwards compatibility with template field matching.\nUsed to match case fields with template fields when available."
+					},
+					"isSystem": {
+						"type": "boolean",
+						"enum": [
+							true
+						],
+						"nullable": false
+					},
+					"key": {
+						"type": "string"
+					},
+					"fieldState": {
+						"type": "string",
+						"enum": [
+							"mandatory",
+							"optional",
+							"hidden"
+						]
+					},
+					"templateType": {
+						"$ref": "#/components/schemas/TemplateFieldType"
+					}
+				},
+				"required": [
+					"name",
+					"isSystem",
+					"key"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TemplateField": {
+				"anyOf": [
+					{
+						"$ref": "#/components/schemas/CustomTemplateField"
+					},
+					{
+						"$ref": "#/components/schemas/SystemTemplateField"
+					}
+				]
 			},
 			"CreateTemplateDto": {
 				"description": "Data Transfer Object for creating a new template.",
@@ -147,6 +251,9 @@
 						"type": "number",
 						"format": "double"
 					},
+					"cursor": {
+						"type": "string"
+					},
 					"offset": {
 						"type": "number",
 						"format": "double"
@@ -164,24 +271,28 @@
 							"desc"
 						]
 					},
+					"queryType": {
+						"type": "string",
+						"enum": [
+							"count",
+							"list",
+							"onlyUids"
+						]
+					},
 					"entityType": {
 						"type": "string"
 					}
 				},
-				"required": [
-					"limit",
-					"offset"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"EntityType": {
 				"type": "string",
 				"enum": [
+					"results",
 					"cases",
 					"milestones",
 					"executions",
-					"results",
 					"runs",
 					"plans",
 					"defects",
@@ -248,6 +359,9 @@
 						"type": "number",
 						"format": "double"
 					},
+					"cursor": {
+						"type": "string"
+					},
 					"offset": {
 						"type": "number",
 						"format": "double"
@@ -264,12 +378,19 @@
 							"asc",
 							"desc"
 						]
+					},
+					"queryType": {
+						"type": "string",
+						"enum": [
+							"count",
+							"list",
+							"onlyUids"
+						]
+					},
+					"entityType": {
+						"type": "string"
 					}
 				},
-				"required": [
-					"limit",
-					"offset"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -305,9 +426,6 @@
 						"description": "The unique identifier for the shared step associated with this item.\nOptional field to link this item to a specific shared step."
 					}
 				},
-				"required": [
-					"id"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -351,6 +469,12 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Record_string.any_": {
+				"properties": {},
+				"additionalProperties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
 			"CreateRunDTO": {
 				"properties": {
 					"externalId": {
@@ -393,12 +517,13 @@
 						},
 						"type": "array"
 					},
-					"caseUids": {
+					"caseRefs": {
 						"items": {
 							"type": "number",
 							"format": "double"
 						},
-						"type": "array"
+						"type": "array",
+						"description": "Reference numbers (`testCaseRef`) of the test cases to include. One execution is created for the\nactive version of each case."
 					},
 					"milestoneUids": {
 						"items": {
@@ -406,15 +531,24 @@
 							"format": "double"
 						},
 						"type": "array"
+					},
+					"templateUid": {
+						"type": "number",
+						"format": "double"
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/Record_string.any_"
 					}
 				},
 				"required": [
-					"name"
+					"name",
+					"caseRefs"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateRunDTO": {
+			"V1UpdateRunDTO": {
+				"description": "Body of the public v1 test run update. Links are changed explicitly with `add*` / `remove*` fields;\nlinks not mentioned are left as they are.",
 				"properties": {
 					"name": {
 						"type": "string"
@@ -422,68 +556,107 @@
 					"description": {
 						"type": "string"
 					},
+					"externalId": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					},
 					"status": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "The status of the run (a `testRun` status ID from the workspace settings)."
 					},
 					"priority": {
 						"type": "number",
-						"format": "double"
+						"format": "double",
+						"description": "The priority of the run (a `testRun` priority ID from the workspace settings)."
 					},
 					"dueAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"addMilestoneUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"removeMilestoneUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"addTagUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"removeTagUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"addPlanUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"removePlanUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array"
-					},
-					"archive": {
-						"type": "boolean"
 					},
 					"configs": {
 						"items": {
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"archived": {
+						"type": "boolean",
+						"description": "Archives the run when true, unarchives it when false."
+					},
+					"templateUid": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"addCaseRefs": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Reference numbers (`testCaseRef`) of test cases to add. One execution is created for the active\nversion of each case."
+					},
+					"removeCaseRefs": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Reference numbers (`testCaseRef`) of test cases whose executions are removed from the run."
+					},
+					"addMilestoneUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Milestone UIDs to link to the run."
+					},
+					"removeMilestoneUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Milestone UIDs to unlink from the run."
+					},
+					"addPlanUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test plan UIDs to link to the run."
+					},
+					"removePlanUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test plan UIDs to unlink from the run."
+					},
+					"addTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Tag UIDs to add to the run."
+					},
+					"removeTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Tag UIDs to remove from the run."
 					}
 				},
 				"type": "object",
@@ -513,11 +686,26 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Record_string.any_": {
-				"properties": {},
-				"additionalProperties": {},
+			"ProjectUserAssignment": {
+				"properties": {
+					"userUid": {
+						"type": "string"
+					},
+					"roleUid": {
+						"type": "string"
+					},
+					"tagUids": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"userUid"
+				],
 				"type": "object",
-				"description": "Construct a type with a set of properties K of type T"
+				"additionalProperties": false
 			},
 			"CreateProjectDto": {
 				"properties": {
@@ -535,6 +723,12 @@
 					},
 					"customFields": {
 						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"users": {
+						"items": {
+							"$ref": "#/components/schemas/ProjectUserAssignment"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -545,12 +739,46 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Record_string.unknown_": {
+				"properties": {},
+				"additionalProperties": {},
+				"type": "object",
+				"description": "Construct a type with a set of properties K of type T"
+			},
+			"CustomFields": {
+				"$ref": "#/components/schemas/Record_string.unknown_",
+				"description": "A free-form map of custom field values keyed by field name or id.\n\nDeclared as a named type (rather than inlining `Record<string, unknown>`) so\ntsoa emits a single, deduplicated model during route generation instead of\nduplicate `Record_string.unknown_` aliases."
+			},
+			"UpdateProjectDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"externalId": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					},
+					"archived": {
+						"type": "boolean"
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/CustomFields"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
 			"ListPlanQueryParams": {
 				"description": "Data Transfer Object for listing paginated plans.",
 				"properties": {
 					"limit": {
 						"type": "number",
 						"format": "double"
+					},
+					"cursor": {
+						"type": "string"
 					},
 					"offset": {
 						"type": "number",
@@ -568,6 +796,17 @@
 							"asc",
 							"desc"
 						]
+					},
+					"queryType": {
+						"type": "string",
+						"enum": [
+							"count",
+							"list",
+							"onlyUids"
+						]
+					},
+					"entityType": {
+						"type": "string"
 					},
 					"status": {
 						"type": "number",
@@ -645,17 +884,12 @@
 						"type": "number",
 						"format": "double",
 						"description": "project to filter by"
+					},
+					"onlyUids": {
+						"type": "boolean",
+						"description": "only return the uid of the plan"
 					}
 				},
-				"required": [
-					"limit",
-					"offset",
-					"archived",
-					"minRunCount",
-					"minCreatedAt",
-					"minProgress",
-					"projectUid"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -699,14 +933,6 @@
 				},
 				"description": "Defines the structure of the configuration for a plan."
 			},
-			"Record_string.string_": {
-				"properties": {},
-				"additionalProperties": {
-					"type": "string"
-				},
-				"type": "object",
-				"description": "Construct a type with a set of properties K of type T"
-			},
 			"CreatePlanDTO": {
 				"description": "Data Transfer Object for creating a new plan.",
 				"properties": {
@@ -736,8 +962,18 @@
 						"format": "double",
 						"description": "The priority level of the plan.\nOptional field that represents the priority of the plan, typically represented as a numeric value (e.g., 1 = high, 2 = medium, 3 = low)."
 					},
+					"dueAt": {
+						"type": "string",
+						"format": "date-time",
+						"description": "The due date of the plan.\nOptional field that represents the due date of the plan."
+					},
+					"startDate": {
+						"type": "string",
+						"format": "date-time",
+						"description": "The start date of the plan.\nOptional field that represents the start date of the plan."
+					},
 					"customFields": {
-						"$ref": "#/components/schemas/Record_string.string_",
+						"$ref": "#/components/schemas/Record_string.any_",
 						"description": "Custom fields associated with the plan.\nOptional field that allows the addition of key-value pairs to capture additional metadata or context for the plan."
 					},
 					"externalId": {
@@ -747,6 +983,11 @@
 					"source": {
 						"type": "string",
 						"description": "The source of the plan.\nOptional field that provides information about the origin of the plan, such as the tool or platform from which it was created."
+					},
+					"templateUid": {
+						"type": "number",
+						"format": "double",
+						"description": "The template UID associated with the plan.\nOptional field to specify the template to be used for the plan's custom fields."
 					},
 					"testRuns": {
 						"items": {
@@ -787,50 +1028,82 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdatePlanDTO": {
-				"description": "Data Transfer Object for updating an existing plan.",
+			"V1UpdatePlanDTO": {
+				"description": "Body of the public v1 test plan update. Links are changed explicitly with `add*` / `remove*` fields;\nlinks not mentioned are left as they are.",
 				"properties": {
 					"name": {
 						"type": "string",
-						"description": "The name of the plan.\nOptional field to update the name or title of the plan."
+						"description": "The name of the plan."
 					},
 					"description": {
 						"type": "string",
-						"description": "A brief description of the plan.\nOptional field to update the description, providing additional context or details about the plan."
-					},
-					"tagUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "The tag UIDs associated with the plan.\nOptional field to update the tags linked to the plan. Tags help categorize or label the plan for easier organization."
-					},
-					"milestoneUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "The milestone UIDs associated with the plan.\nOptional field to update the milestones linked to the plan. Milestones represent key points in the project or timeline."
-					},
-					"runUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "The run UIDs associated with the plan.\nOptional field to update the test runs included in the plan. These are the specific runs that are part of the plan's execution."
+						"description": "A brief description of the plan."
 					},
 					"status": {
 						"type": "number",
 						"format": "double",
-						"description": "The status of the plan.\nOptional field to update the current state of the plan, such as pending, active, or completed, typically represented by a numeric value."
+						"description": "The status of the plan (a `testPlan` status ID from the workspace settings)."
 					},
 					"priority": {
 						"type": "number",
 						"format": "double",
-						"description": "The priority level of the plan.\nOptional field to update the priority of the plan, generally represented as a numeric value (e.g., 1 = high, 2 = medium, 3 = low)."
+						"description": "The priority of the plan (a `testPlan` priority ID from the workspace settings)."
+					},
+					"templateUid": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/Record_string.any_"
+					},
+					"addRunUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test run UIDs to add to the plan. Each listed run is copied into the plan as a new run (with its\nexecutions); the copy, not the original, is what belongs to the plan."
+					},
+					"removeRunUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "UIDs of runs in the plan to remove from it."
+					},
+					"addMilestoneUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Milestone UIDs to link to the plan."
+					},
+					"removeMilestoneUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Milestone UIDs to unlink from the plan."
+					},
+					"addTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Tag UIDs to add to the plan."
+					},
+					"removeTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Tag UIDs to remove from the plan."
 					}
 				},
 				"type": "object",
@@ -860,6 +1133,14 @@
 						"format": "double",
 						"description": "The status of the milestone.\nA number representing the current status of the milestone (e.g., 1 for \"In Progress\", 2 for \"Completed\")."
 					},
+					"externalId": {
+						"type": "string",
+						"description": "The external ID of the milestone.\nOptional field to specify an external ID for the milestone."
+					},
+					"source": {
+						"type": "string",
+						"description": "The source of the milestone.\nOptional field to specify the source of the milestone."
+					},
 					"planIds": {
 						"items": {
 							"type": "number",
@@ -883,18 +1164,25 @@
 						},
 						"type": "array",
 						"description": "The tag UIDs associated with the milestone.\nOptional field to specify an array of tag IDs for categorizing or labeling the milestone."
+					},
+					"templateUid": {
+						"type": "number",
+						"format": "double",
+						"description": "The template UID associated with the milestone.\nOptional field to specify the template to be used for the milestone's custom fields."
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/Record_string.any_",
+						"description": "Custom fields associated with the milestone.\nOptional field that allows the addition of key-value pairs to capture additional metadata."
 					}
 				},
 				"required": [
-					"name",
-					"startDate",
-					"dueAt",
-					"status"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"UpdateMilestoneDTO": {
+			"V1UpdateMilestoneDTO": {
+				"description": "Body of the public v1 milestone update. Links are changed explicitly with `add*` / `remove*` fields;\nlinks not mentioned are left as they are.",
 				"properties": {
 					"name": {
 						"type": "string",
@@ -917,32 +1205,74 @@
 						"format": "double",
 						"description": "The status of the milestone.\nA number representing the current status of the milestone (e.g., 1 for \"In Progress\", 2 for \"Completed\")."
 					},
-					"planIds": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "The IDs of the plans associated with the milestone.\nAn array of numbers representing the IDs of the plans linked to the milestone."
+					"externalId": {
+						"type": "string",
+						"description": "The external ID of the milestone.\nOptional field to specify an external ID for the milestone."
 					},
-					"runIds": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "The IDs of the runs associated with the milestone.\nAn array of numbers representing the IDs of the test runs linked to the milestone."
+					"source": {
+						"type": "string",
+						"description": "The source of the milestone.\nOptional field to specify the source of the milestone."
 					},
-					"tagUids": {
-						"items": {
-							"type": "number",
-							"format": "double"
-						},
-						"type": "array",
-						"description": "The tag UIDs associated with the milestone.\nOptional field to specify an array of tag IDs for categorizing or labeling the milestone."
+					"templateUid": {
+						"type": "number",
+						"format": "double",
+						"description": "The template UID associated with the milestone.\nOptional field to specify the template to be used for the milestone's custom fields."
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/Record_string.any_",
+						"description": "Custom fields associated with the milestone.\nOptional field that allows the addition of key-value pairs to capture additional metadata."
 					},
 					"archived": {
-						"type": "boolean"
+						"type": "boolean",
+						"description": "Archives the milestone when true. When omitted or false, the milestone is (or stays) unarchived."
+					},
+					"addPlanUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test plan UIDs to link to the milestone."
+					},
+					"removePlanUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test plan UIDs to unlink from the milestone."
+					},
+					"addRunUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test run UIDs to link to the milestone."
+					},
+					"removeRunUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Test run UIDs to unlink from the milestone."
+					},
+					"addTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Tag UIDs to add to the milestone."
+					},
+					"removeTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array",
+						"description": "Tag UIDs to remove from the milestone."
 					}
 				},
 				"type": "object",
@@ -954,6 +1284,10 @@
 					"name": {
 						"type": "string",
 						"description": "The name of the folder.\nA string representing the title or label of the folder."
+					},
+					"description": {
+						"type": "string",
+						"description": "An optional description for the folder.\nProvides additional context about the folder's purpose or contents."
 					},
 					"externalId": {
 						"type": "string",
@@ -967,21 +1301,19 @@
 						"$ref": "#/components/schemas/Record_string.any_",
 						"description": "The custom fields associated with the folder.\nOptional field that allows additional metadata or custom attributes to be stored in the folder."
 					},
+					"projectUid": {
+						"type": "number",
+						"format": "double",
+						"description": "project the folder belongs to.\nOptional \u2014 derived from the URL path parameter when not provided."
+					},
 					"parentId": {
 						"type": "number",
 						"format": "double",
 						"description": "The parent ID of the folder.\nA number representing the unique identifier of the parent folder. Used for nesting folders."
-					},
-					"projectUid": {
-						"type": "number",
-						"format": "double",
-						"description": "project the folder belongs to"
 					}
 				},
 				"required": [
-					"name",
-					"parentId",
-					"projectUid"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -991,19 +1323,28 @@
 				"properties": {
 					"name": {
 						"type": "string",
-						"description": "The name of the folder.\nOptional field to update the title or label of the folder."
+						"description": "The name of the folder.\nA string representing the title or label of the folder."
+					},
+					"description": {
+						"type": "string",
+						"description": "An optional description for the folder.\nProvides additional context about the folder's purpose or contents."
 					},
 					"externalId": {
 						"type": "string",
-						"description": "The external ID of the folder.\nOptional field to update the external identifier of the folder."
+						"description": "The external ID of the folder.\nOptional field to associate the folder with an external identifier, such as from another system or service."
 					},
 					"source": {
 						"type": "string",
-						"description": "The source of the folder.\nOptional field to update the source or origin of the folder."
+						"description": "The source of the folder.\nOptional field to specify the origin or source system of the folder (e.g., \"manual\", \"imported\")."
 					},
 					"customFields": {
 						"$ref": "#/components/schemas/Record_string.any_",
-						"description": "The custom fields associated with the folder.\nOptional field to update or add additional metadata or custom attributes to the folder."
+						"description": "The custom fields associated with the folder.\nOptional field that allows additional metadata or custom attributes to be stored in the folder."
+					},
+					"projectUid": {
+						"type": "number",
+						"format": "double",
+						"description": "project the folder belongs to.\nOptional \u2014 derived from the URL path parameter when not provided."
 					},
 					"parentId": {
 						"type": "number",
@@ -1014,6 +1355,53 @@
 						"type": "number",
 						"format": "double",
 						"description": "The status of the folder.\nOptional field to update the current status of the folder."
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ListExecutionsQuery": {
+				"description": "Query parameters for listing a project's test executions in the public v1 API.",
+				"properties": {
+					"limit": {
+						"type": "number",
+						"format": "double"
+					},
+					"cursor": {
+						"type": "string"
+					},
+					"offset": {
+						"type": "number",
+						"format": "double"
+					},
+					"q": {
+						"type": "string"
+					},
+					"orderBy": {
+						"type": "string"
+					},
+					"order": {
+						"type": "string",
+						"enum": [
+							"asc",
+							"desc"
+						]
+					},
+					"queryType": {
+						"type": "string",
+						"enum": [
+							"count",
+							"list",
+							"onlyUids"
+						]
+					},
+					"entityType": {
+						"type": "string"
+					},
+					"testRunUid": {
+						"type": "number",
+						"format": "double",
+						"description": "Only return executions in this test run."
 					}
 				},
 				"type": "object",
@@ -1086,22 +1474,94 @@
 						"description": "The steps associated with the execution.\nOptional field to include the steps involved in the execution."
 					}
 				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TagReplacement": {
+				"properties": {
+					"existingTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
+					"newTagUids": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"StepAttachment": {
+				"description": "Represents an attachment associated with a test case step.",
+				"properties": {
+					"uid": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"fileType": {
+						"type": "string"
+					},
+					"size": {
+						"type": "number",
+						"format": "double"
+					},
+					"previewUrl": {
+						"type": "string"
+					}
+				},
 				"required": [
-					"customFields"
+					"uid",
+					"name",
+					"fileType"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
 			"Pick_TestCaseStepItem.Exclude_keyofTestCaseStepItem.id-or-children__": {
 				"properties": {
+					"uid": {
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "number",
+								"format": "double"
+							}
+						],
+						"description": "The unique identifier for this step instance."
+					},
 					"description": {
 						"type": "string",
 						"description": "The description of the shared step item.\nOptional field that provides additional details about the shared step."
+					},
+					"stepRef": {
+						"type": "string",
+						"description": "Reference identifier for linking steps across versions."
+					},
+					"position": {
+						"type": "number",
+						"format": "double",
+						"description": "The position/order of this step within the test case."
 					},
 					"sharedStepUid": {
 						"type": "number",
 						"format": "double",
 						"description": "The unique identifier for the shared step associated with this item.\nOptional field to link this item to a specific shared step."
+					},
+					"attachments": {
+						"items": {
+							"$ref": "#/components/schemas/StepAttachment"
+						},
+						"type": "array"
 					},
 					"title": {
 						"type": "string",
@@ -1117,14 +1577,33 @@
 			},
 			"TestExecutionStepDTO": {
 				"properties": {
+					"uid": {
+						"type": "string",
+						"description": "optional uid, if sent, it means the step is to be updated. If not sent, it means a new step is to be added"
+					},
 					"description": {
 						"type": "string",
 						"description": "The description of the shared step item.\nOptional field that provides additional details about the shared step."
+					},
+					"stepRef": {
+						"type": "string",
+						"description": "Reference identifier for linking steps across versions."
+					},
+					"position": {
+						"type": "number",
+						"format": "double",
+						"description": "position of the step when ordering the steps"
 					},
 					"sharedStepUid": {
 						"type": "number",
 						"format": "double",
 						"description": "The unique identifier for the shared step associated with this item.\nOptional field to link this item to a specific shared step."
+					},
+					"attachments": {
+						"items": {
+							"$ref": "#/components/schemas/StepAttachment"
+						},
+						"type": "array"
 					},
 					"title": {
 						"type": "string",
@@ -1133,15 +1612,6 @@
 					"expectedResult": {
 						"type": "string",
 						"description": "The expected result for the shared step item.\nOptional field that outlines what the expected outcome of the shared step should be."
-					},
-					"uid": {
-						"type": "string",
-						"description": "optional uid, if sent, it means the step is to be updated. If not sent, it means a new step is to be added"
-					},
-					"position": {
-						"type": "number",
-						"format": "double",
-						"description": "position of the step when ordering the steps"
 					},
 					"status": {
 						"type": "number",
@@ -1175,7 +1645,8 @@
 					},
 					"assignedTo": {
 						"type": "string",
-						"description": "The user assigned to the execution.\nOptional field to specify the user responsible for the execution."
+						"nullable": true,
+						"description": "The user assigned to the execution.\nOptional field to specify the user responsible for the execution.\nPass `null` to clear the assignee; omit the field to leave it unchanged."
 					},
 					"tagUids": {
 						"items": {
@@ -1187,23 +1658,7 @@
 					},
 					"tagReplacements": {
 						"items": {
-							"properties": {
-								"newTagUids": {
-									"items": {
-										"type": "number",
-										"format": "double"
-									},
-									"type": "array"
-								},
-								"existingTagUids": {
-									"items": {
-										"type": "number",
-										"format": "double"
-									},
-									"type": "array"
-								}
-							},
-							"type": "object"
+							"$ref": "#/components/schemas/TagReplacement"
 						},
 						"type": "array",
 						"description": "The tag replacements for the execution.\nOptional field to replace existing tags with new ones.\n`existingTagUids` is an array of existing tags to be replaced, and `newTagUids` is an array of the new tags."
@@ -1221,11 +1676,20 @@
 					},
 					"templateFields": {
 						"description": "The template fields for the execution.\nOptional field to update or specify template fields associated with the execution."
+					},
+					"rules": {
+						"description": "The rules for the execution.\nOptional field to update or specify rules associated with the execution."
+					},
+					"positions": {
+						"properties": {},
+						"additionalProperties": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "object",
+						"description": "The positions of the executions.\nOptional field to specify the positions of the executions.\nThis is an optional object where each key is a unique identifier (uid) and the value is the position of that execution."
 					}
 				},
-				"required": [
-					"steps"
-				],
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -1245,9 +1709,7 @@
 					}
 				},
 				"required": [
-					"name",
-					"externalId",
-					"source"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": {}
@@ -1265,9 +1727,7 @@
 					}
 				},
 				"required": [
-					"name",
-					"externalId",
-					"source"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": {}
@@ -1285,9 +1745,7 @@
 					}
 				},
 				"required": [
-					"name",
-					"externalId",
-					"source"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": {}
@@ -1305,18 +1763,24 @@
 					},
 					"source": {
 						"type": "string"
+					},
+					"status": {
+						"type": "string"
 					}
 				},
 				"required": [
 					"caseRef",
-					"runRef",
-					"source"
+					"runRef"
 				],
 				"type": "object",
 				"additionalProperties": {}
 			},
 			"CreateDataDto": {
 				"properties": {
+					"runId": {
+						"type": "number",
+						"format": "double"
+					},
 					"entities": {
 						"properties": {
 							"executions": {
@@ -1385,20 +1849,135 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"CaseLogUploadItem": {
+				"properties": {
+					"fileName": {
+						"type": "string"
+					},
+					"fileType": {
+						"type": "string"
+					},
+					"size": {
+						"type": "number",
+						"format": "double"
+					},
+					"storagePath": {
+						"type": "string"
+					},
+					"mediaType": {
+						"type": "string",
+						"enum": [
+							"attachment"
+						],
+						"nullable": false
+					},
+					"externalId": {
+						"type": "string"
+					},
+					"runId": {
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"type": "string"
+							}
+						]
+					},
+					"version": {
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"type": "string"
+							}
+						]
+					}
+				},
+				"required": [
+					"fileName",
+					"fileType",
+					"size",
+					"externalId",
+					"runId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CaseLogUploadRequest": {
+				"properties": {
+					"files": {
+						"items": {
+							"$ref": "#/components/schemas/CaseLogUploadItem"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"files"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CustomFieldTypes": {
 				"type": "string",
 				"enum": [
+					"short_text",
 					"text",
 					"radio",
 					"date",
 					"step",
+					"attachment",
 					"link",
+					"multi",
 					"checkbox",
 					"dropdown",
-					"multi",
-					"file",
-					"integer"
+					"integer",
+					"single_user_select",
+					"multi_user_select"
 				]
+			},
+			"CustomFieldOptionDto": {
+				"description": "A selectable option on a custom field (e.g. dropdown/multi-select value),\noptionally color-coded for light and dark mode.",
+				"properties": {
+					"value": {
+						"type": "string",
+						"description": "The stored value of this option."
+					},
+					"label": {
+						"type": "string",
+						"description": "Optional display label; falls back to `value` if absent."
+					},
+					"lightColor": {
+						"type": "string",
+						"description": "Hex color used in light theme. Must be sent together with `darkColor`."
+					},
+					"darkColor": {
+						"type": "string",
+						"description": "Hex color used in dark theme. Must be sent together with `lightColor`."
+					}
+				},
+				"required": [
+					"value"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CustomFieldEntityType": {
+				"type": "string",
+				"enum": [
+					"testCase",
+					"testResult",
+					"testRun",
+					"testPlan",
+					"defect",
+					"milestone",
+					"user"
+				],
+				"description": "Inline string union so tsoa can resolve the type during route generation.\nMust stay in sync with ENTITY_TYPES in src/constants/entities.ts."
 			},
 			"CreateCustomFieldDto": {
 				"description": "Data Transfer Object for creating a new custom field.",
@@ -1409,7 +1988,7 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/CustomFieldTypes",
-						"description": "The type of the custom field.\nOptional field to specify the data type of the custom field (e.g., text, number, date).\nDefaults to `undefined` if not provided."
+						"description": "The type of the custom field.\nOptional field to specify the data type of the custom field (e.g., text, short_text, number, date).\nDefaults to `undefined` if not provided."
 					},
 					"source": {
 						"type": "string",
@@ -1417,10 +1996,21 @@
 					},
 					"options": {
 						"items": {
-							"type": "string"
+							"$ref": "#/components/schemas/CustomFieldOptionDto"
 						},
 						"type": "array",
-						"description": "The options for the custom field.\nOptional field to define the available choices for the custom field, applicable for certain types like dropdowns or radio buttons.\nShould be an array of strings representing the options."
+						"description": "The options for the custom field.\nOptional field to define the available choices for the custom field, applicable for certain types like dropdowns or radio buttons.\nEach option is an object with a `value` and optional `color` for light/dark themes."
+					},
+					"entityTypes": {
+						"items": {
+							"$ref": "#/components/schemas/CustomFieldEntityType"
+						},
+						"type": "array",
+						"description": "The entity types this custom field applies to.\nAn array of entity types (e.g., 'testCase', 'testResult') that this custom field can be used with."
+					},
+					"placeholderText": {
+						"type": "string",
+						"description": "Optional placeholder text for text-type custom fields."
 					}
 				},
 				"required": [
@@ -1438,7 +2028,7 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/CustomFieldTypes",
-						"description": "The type of the custom field.\nOptional field to update the data type of the custom field (e.g., text, number, date)."
+						"description": "The type of the custom field.\nOptional field to update the data type of the custom field (e.g., text, short_text, number, date)."
 					},
 					"source": {
 						"type": "string",
@@ -1446,10 +2036,21 @@
 					},
 					"options": {
 						"items": {
-							"type": "string"
+							"$ref": "#/components/schemas/CustomFieldOptionDto"
 						},
 						"type": "array",
-						"description": "The options for the custom field.\nOptional field to update or add new options for the custom field.\nShould be an array of strings representing the updated options."
+						"description": "The options for the custom field.\nOptional field to update or add new options for the custom field.\nEach option is an object with a `value` and optional `color` for light/dark themes."
+					},
+					"entityTypes": {
+						"items": {
+							"$ref": "#/components/schemas/CustomFieldEntityType"
+						},
+						"type": "array",
+						"description": "The entity types this custom field applies to.\nOptional field to update the entity types that this custom field can be used with."
+					},
+					"placeholderText": {
+						"type": "string",
+						"description": "Optional placeholder text for text-type custom fields."
 					}
 				},
 				"type": "object",
@@ -1460,6 +2061,9 @@
 					"limit": {
 						"type": "number",
 						"format": "double"
+					},
+					"cursor": {
+						"type": "string"
 					},
 					"offset": {
 						"type": "number",
@@ -1478,17 +2082,222 @@
 							"desc"
 						]
 					},
+					"queryType": {
+						"type": "string",
+						"enum": [
+							"count",
+							"list",
+							"onlyUids"
+						]
+					},
+					"entityType": {
+						"type": "string"
+					},
 					"priority": {
 						"type": "string"
 					},
 					"tag": {
 						"type": "string"
+					},
+					"folderUid": {
+						"type": "number",
+						"format": "double",
+						"description": "Only return cases in this folder."
+					},
+					"includeSubfolders": {
+						"type": "boolean",
+						"description": "With `folderUid`, also return cases in the folder's subfolders."
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TestCaseStepItem": {
+				"description": "Represents a test case step that extends shared steps functionality.",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "The unique identifier for the shared step item."
+					},
+					"title": {
+						"type": "string",
+						"description": "The title of the shared step item.\nOptional field that describes the name or label of the shared step."
+					},
+					"description": {
+						"type": "string",
+						"description": "The description of the shared step item.\nOptional field that provides additional details about the shared step."
+					},
+					"expectedResult": {
+						"type": "string",
+						"description": "The expected result for the shared step item.\nOptional field that outlines what the expected outcome of the shared step should be."
+					},
+					"children": {
+						"items": {
+							"$ref": "#/components/schemas/TestCaseStepItem"
+						},
+						"type": "array",
+						"description": "A list of child shared step items.\nThis allows nested shared steps to be defined. Each child is a `SharedStepItem`.\nOptional field that can be used to structure complex shared steps."
+					},
+					"sharedStepUid": {
+						"type": "number",
+						"format": "double",
+						"description": "The unique identifier for the shared step associated with this item.\nOptional field to link this item to a specific shared step."
+					},
+					"uid": {
+						"anyOf": [
+							{
+								"type": "number",
+								"format": "double"
+							},
+							{
+								"type": "string"
+							}
+						],
+						"description": "The unique identifier for this step instance."
+					},
+					"stepRef": {
+						"type": "string",
+						"description": "Reference identifier for linking steps across versions."
+					},
+					"position": {
+						"type": "number",
+						"format": "double",
+						"description": "The position/order of this step within the test case."
+					},
+					"attachments": {
+						"items": {
+							"$ref": "#/components/schemas/StepAttachment"
+						},
+						"type": "array"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CaseEvent": {
+				"properties": {
+					"type": {
+						"type": "string",
+						"enum": [
+							"created",
+							"updated",
+							"updatedStatus"
+						]
+					},
+					"fields": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"oldStatus": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"oldStatusName": {
+						"type": "string",
+						"nullable": true
+					},
+					"newStatus": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"newStatusName": {
+						"type": "string",
+						"nullable": true
+					},
+					"isAiVersion": {
+						"type": "boolean"
 					}
 				},
 				"required": [
-					"limit",
-					"offset"
+					"type"
 				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"V1UpdateCaseDTO": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"customFields": {
+						"$ref": "#/components/schemas/CustomFields"
+					},
+					"priority": {
+						"type": "number",
+						"format": "double"
+					},
+					"repoUID": {
+						"type": "string"
+					},
+					"parentId": {
+						"type": "number",
+						"format": "double"
+					},
+					"source": {
+						"type": "string"
+					},
+					"steps": {
+						"items": {
+							"$ref": "#/components/schemas/TestCaseStepItem"
+						},
+						"type": "array"
+					},
+					"templateId": {
+						"type": "number",
+						"format": "double"
+					},
+					"externalId": {
+						"type": "string"
+					},
+					"tagReplacements": {
+						"items": {
+							"properties": {
+								"newTagUids": {
+									"items": {
+										"type": "number",
+										"format": "double"
+									},
+									"type": "array"
+								},
+								"existingTagUids": {
+									"items": {
+										"type": "number",
+										"format": "double"
+									},
+									"type": "array"
+								}
+							},
+							"required": [
+								"newTagUids",
+								"existingTagUids"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"status": {
+						"type": "number",
+						"format": "double"
+					},
+					"event": {
+						"$ref": "#/components/schemas/CaseEvent"
+					},
+					"testResultTemplateUid": {
+						"type": "number",
+						"format": "double"
+					},
+					"tagIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					}
+				},
 				"type": "object",
 				"additionalProperties": false
 			},
@@ -1509,6 +2318,7 @@
 					"priority": {
 						"type": "number",
 						"format": "double",
+						"nullable": true,
 						"description": "The priority of the case.\nOptional field to define the importance or urgency of the case. It can be represented numerically (e.g., 1 = high priority)."
 					},
 					"status": {
@@ -1534,13 +2344,25 @@
 						"description": "The external ID of the case.\nA string that represents an external identifier, often used to correlate or link the case with external systems or databases."
 					},
 					"projectId": {
-						"type": "number",
-						"format": "double",
-						"description": "The project ID to which the case belongs.\nA string that identifies the project that the case is part of."
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"type": "number",
+								"format": "double"
+							}
+						],
+						"description": "The project ID to which the case belongs.\nA string that identifies the project that the case is part of.\nOptional \u2014 derived from the URL path parameter when not provided."
 					},
 					"templateId": {
 						"type": "string",
 						"description": "The template ID associated with the case.\nOptional field to specify a template to be applied to the case. It links the case to a predefined template for consistency in its structure."
+					},
+					"testResultTemplateUid": {
+						"type": "number",
+						"format": "double",
+						"description": "The test result template ID associated with the case.\nOptional field to specify a test result template to be applied to the case."
 					},
 					"tagIds": {
 						"items": {
@@ -1578,14 +2400,14 @@
 					},
 					"createdAt": {
 						"type": "string"
+					},
+					"event": {
+						"$ref": "#/components/schemas/CaseEvent",
+						"description": "Event that triggered the creation or update of the case"
 					}
 				},
 				"required": [
-					"customFields",
-					"name",
-					"parentId",
-					"steps",
-					"projectId"
+					"name"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1595,7 +2417,7 @@
 	},
 	"info": {
 		"title": "testfiesta-backend",
-		"version": "0.67.1",
+		"version": "0.137.7",
 		"license": {
 			"name": "Closed"
 		},
@@ -1641,7 +2463,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -1649,8 +2471,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -1682,6 +2512,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					},
 					{
@@ -1955,7 +2806,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -1963,8 +2814,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -1996,6 +2855,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					},
 					{
@@ -2208,7 +3088,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2216,8 +3096,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2249,6 +3137,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -2496,7 +3405,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2504,8 +3413,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2537,6 +3454,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -2664,7 +3602,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/UpdateRunDTO",
+								"$ref": "#/components/schemas/V1UpdateRunDTO",
 								"description": "The template data to be updated."
 							}
 						}
@@ -2757,7 +3695,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2765,8 +3703,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2798,6 +3744,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -2841,6 +3808,135 @@
 				}
 			}
 		},
+		"/v1/{handle}/projects/{key}": {
+			"get": {
+				"operationId": "GetProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"description": "Retrieves a single project for a user or organization by its key.",
+				"security": [],
+				"parameters": [
+					{
+						"description": "The unique identifier for a user or an organization.",
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The unique identifier for the project.",
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			},
+			"patch": {
+				"operationId": "UpdateProject",
+				"responses": {
+					"200": {
+						"description": "The updated project object.",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"description": "Updates a project for a user or organization.",
+				"security": [],
+				"parameters": [
+					{
+						"description": "The unique identifier for a user or an organization.",
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The unique identifier for the project.",
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"description": "The project data to be updated.",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateProjectDto",
+								"description": "The project data to be updated."
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteProject",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Soft-deletes a project for a user or organization.",
+				"security": [],
+				"parameters": [
+					{
+						"description": "The unique identifier for a user or an organization.",
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The unique identifier for the project.",
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
 		"/v1/{handle}/projects/{key}/plans": {
 			"get": {
 				"operationId": "GetPlans",
@@ -2878,7 +3974,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2886,8 +3982,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2919,6 +4023,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					},
 					{
@@ -2969,7 +4094,7 @@
 						"description": "filter for archived plans",
 						"in": "query",
 						"name": "archived",
-						"required": true,
+						"required": false,
 						"schema": {
 							"type": "boolean"
 						}
@@ -2978,7 +4103,7 @@
 						"description": "mininum number of runs",
 						"in": "query",
 						"name": "minRunCount",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -2998,7 +4123,7 @@
 						"description": "minimum creation date",
 						"in": "query",
 						"name": "minCreatedAt",
-						"required": true,
+						"required": false,
 						"schema": {
 							"type": "string"
 						}
@@ -3016,7 +4141,7 @@
 						"description": "minimum progress",
 						"in": "query",
 						"name": "minProgress",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3062,10 +4187,19 @@
 						"description": "project to filter by",
 						"in": "query",
 						"name": "projectUid",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
+						}
+					},
+					{
+						"description": "only return the uid of the plan",
+						"in": "query",
+						"name": "onlyUids",
+						"required": false,
+						"schema": {
+							"type": "boolean"
 						}
 					}
 				]
@@ -3208,11 +4342,62 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/UpdatePlanDTO"
+								"$ref": "#/components/schemas/V1UpdatePlanDTO"
 							}
 						}
 					}
 				}
+			},
+			"delete": {
+				"operationId": "DeletePlan",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"message": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"message"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/v1/{handle}/projects/{key}/milestones": {
@@ -3252,7 +4437,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3260,8 +4445,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3293,6 +4486,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -3441,7 +4655,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/UpdateMilestoneDTO",
+								"$ref": "#/components/schemas/V1UpdateMilestoneDTO",
 								"description": "The milestone data to be updated."
 							}
 						}
@@ -3541,7 +4755,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3549,8 +4763,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3582,6 +4804,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -3830,7 +5073,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3838,8 +5081,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -3871,6 +5122,37 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "Only return executions in this test run.",
+						"in": "query",
+						"name": "testRunUid",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
 						}
 					}
 				]
@@ -4025,6 +5307,46 @@
 						}
 					}
 				}
+			},
+			"delete": {
+				"operationId": "DeleteExecution",
+				"responses": {
+					"204": {
+						"description": "No Content"
+					}
+				},
+				"description": "Soft-deletes an execution within a project for a user or organization.",
+				"security": [],
+				"parameters": [
+					{
+						"description": "The unique identifier for a user or an organization.",
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The unique identifier for a project.",
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The unique identifier for the execution.",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/v1/{handle}/projects/{key}/data": {
@@ -4060,6 +5382,103 @@
 						"application/json": {
 							"schema": {
 								"$ref": "#/components/schemas/CreateDataDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/{handle}/projects/{key}/data/url": {
+			"post": {
+				"operationId": "GenerateCaseLogUploadUrls",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"files": {
+											"items": {
+												"properties": {
+													"storagePath": {
+														"type": "string"
+													},
+													"clientHeaders": {
+														"properties": {},
+														"additionalProperties": {
+															"anyOf": [
+																{
+																	"type": "string"
+																},
+																{
+																	"type": "number",
+																	"format": "double"
+																}
+															]
+														},
+														"type": "object"
+													},
+													"key": {
+														"type": "string"
+													},
+													"objectUrl": {
+														"type": "string"
+													},
+													"signedUrl": {
+														"type": "string"
+													},
+													"fileName": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"storagePath",
+													"clientHeaders",
+													"key",
+													"objectUrl",
+													"signedUrl",
+													"fileName"
+												],
+												"type": "object"
+											},
+											"type": "array"
+										}
+									},
+									"required": [
+										"files"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CaseLogUploadRequest"
 							}
 						}
 					}
@@ -4103,7 +5522,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -4111,8 +5530,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -4144,6 +5571,27 @@
 								"asc",
 								"desc"
 							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
 						}
 					}
 				]
@@ -4389,7 +5837,7 @@
 					{
 						"in": "query",
 						"name": "limit",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -4397,8 +5845,16 @@
 					},
 					{
 						"in": "query",
+						"name": "cursor",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "offset",
-						"required": true,
+						"required": false,
 						"schema": {
 							"format": "double",
 							"type": "number"
@@ -4434,6 +5890,27 @@
 					},
 					{
 						"in": "query",
+						"name": "queryType",
+						"required": false,
+						"schema": {
+							"type": "string",
+							"enum": [
+								"count",
+								"list",
+								"onlyUids"
+							]
+						}
+					},
+					{
+						"in": "query",
+						"name": "entityType",
+						"required": false,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
 						"name": "priority",
 						"required": false,
 						"schema": {
@@ -4446,6 +5923,25 @@
 						"required": false,
 						"schema": {
 							"type": "string"
+						}
+					},
+					{
+						"description": "Only return cases in this folder.",
+						"in": "query",
+						"name": "folderUid",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"description": "With `folderUid`, also return cases in the folder's subfolders.",
+						"in": "query",
+						"name": "includeSubfolders",
+						"required": false,
+						"schema": {
+							"type": "boolean"
 						}
 					}
 				]
@@ -4546,6 +6042,63 @@
 					}
 				]
 			},
+			"patch": {
+				"operationId": "UpdateCase",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {}
+							}
+						}
+					}
+				},
+				"description": "Updates an existing test case in place within a project for a user or organization.",
+				"security": [],
+				"parameters": [
+					{
+						"description": "The unique identifier for a user or an organization.",
+						"in": "path",
+						"name": "handle",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The unique identifier for a project.",
+						"in": "path",
+						"name": "key",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"description": "The stable testCaseRef for the test case.",
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"description": "The updated test case data.",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/V1UpdateCaseDTO",
+								"description": "The updated test case data."
+							}
+						}
+					}
+				}
+			},
 			"delete": {
 				"operationId": "DeleteCase",
 				"responses": {
@@ -4600,7 +6153,7 @@
 	},
 	"servers": [
 		{
-			"url": "https://api.testfiesta.com"
+			"url": "/"
 		}
 	]
 }

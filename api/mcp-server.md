@@ -115,10 +115,18 @@ Any other client that supports Streamable HTTP with custom headers can connect w
 
 ## How the tools work
 
+The server sends its usage rules to every client when it connects, and also offers a longer
+**data model guide** (see [Resources and prompts](#resources-and-prompts)). The key rules:
+
 * **Projects are addressed by key.** Most tools take a `projectKey` such as `"WEB"` (case-insensitive). Call `list_projects` to find keys.
-* **IDs** are the numeric `uid` values returned by list and get tools. One exception: `get_case` and `update_case` take a test case's reference number (`testCaseRef`), which stays the same across versions, while `delete_case` takes the `uid` of a version.
-* **Pagination.** List tools accept `limit` (1–100, default 50) and `offset`, and return `{ "items": [...], "count": <total>, "nextOffset": <offset> }`.
-* **Write tools take the request body in `data`.** It has the same fields as the matching [Core API](api-endpoints.md) request body, and each tool publishes its full input schema to the client. For example, `create_cases` takes `{ "projectKey": "WEB", "data": [{ "name": "Login succeeds", "parentId": 12 }] }`.
+* **Statuses and priorities are numeric IDs.** They're defined per workspace and per entity type, so "Passed" for an execution has a different ID than "Passed" for a run. `get_workspace_settings` returns them all.
+* **Folders and cases.** Each project has one root folder (the folder whose `parentUid` is null). A test case lives in exactly one folder: set it with `parentId`; responses return it as `parentUid`. `list_cases` can filter by `folderUid`, optionally including subfolders.
+* **Test cases are versioned.** A case's `testCaseRef` identifies it across its whole life cycle, and each version has its own `uid`. Every `update_case` creates a new version. `get_case` and `update_case` take the `caseRef`; `delete_case` deletes one version and takes its `versionUid`.
+* **Runs and executions.** A run holds one execution per test case: that case's result in the run. `create_run` takes `caseRefs`. To record results, list the run's executions with `list_executions` and `testRunUid`, then call `update_execution` with a `testExecution` status ID.
+* **Links are explicit.** Update tools change links between runs, plans, milestones and tags only through `add…` / `remove…` fields (for example `addMilestoneUids`); links you don't mention are kept. `get_run` and `get_milestone` return the linked UIDs, so an agent can check its changes.
+* **IDs.** Arguments named `id` take the entity's `uid` as returned by list and get tools.
+* **Pagination.** List tools accept `limit` (1–100, default 50) and `offset`, and return `{ "items": [...], "count": <total matches>, "nextOffset": <offset> }`. More pages remain while `nextOffset` is less than `count`.
+* **Write tools take the request body in `data`.** It has the same fields as the matching [Core API](api-endpoints.md) request body, and each tool publishes its full input schema, with field descriptions, to the client. For example, `create_cases` takes `{ "projectKey": "WEB", "data": [{ "name": "Login succeeds", "parentId": 12 }] }`.
 * **Errors** are returned as tool errors (`isError: true`) carrying the Core API error body, so the assistant can read them and correct itself:
 
 ```json
@@ -132,9 +140,26 @@ Any other client that supports Streamable HTTP with custom headers can connect w
   `code` is one of `VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`, `UNAUTHORIZED` or `INTERNAL_ERROR`. Messages follow the `Accept-Language` header (English and French).
 * **Tool hints.** Every tool declares whether it is read-only or destructive, so clients can ask for confirmation before changes such as deletes.
 
+## Resources and prompts
+
+Clients that support MCP resources and prompts get two extras:
+
+| Type | Name | What it's for |
+| --- | --- | --- |
+| Resource | `testfiesta://guide/data-model` | The full data model guide: how projects, folders, case versions, runs, executions, plans, milestones, templates and statuses fit together, plus import rules. |
+| Prompt | `record_test_results` | Record results (e.g. "login: passed, checkout: failed") in a test run. |
+| Prompt | `create_run_from_cases` | Find cases matching a description and create a run with them, optionally linked to a milestone. |
+| Prompt | `import_ci_results` | Turn a CI test report into an `import_test_data` payload and import it. |
+
 ## Tools
 
 The tools below require the listed API key permission. "Membership only" means any valid key for the workspace can use the tool.
+
+#### Workspace
+
+| Tool | Description | Arguments | Required permission |
+| --- | --- | --- | --- |
+| `get_workspace_settings` | Get the status and priority definitions for cases, runs, plans, executions and milestones. Status and priority fields elsewhere are numeric IDs from this list, and IDs differ per entity type (e.g. "Passed" for an execution is not the same ID as "Passed" for a run). Call this before setting any status or priority. | — | Membership only |
 
 #### Projects
 
@@ -160,11 +185,11 @@ The tools below require the listed API key permission. "Membership only" means a
 
 | Tool | Description | Arguments | Required permission |
 | --- | --- | --- | --- |
-| `list_cases` | List active test cases in a project, newest first. Filter by name, priority or tag. | `projectKey`, `limit`?, `offset`?, `q`?, `priority`?, `tag`? | Entities › View (`read_entity`) |
-| `get_case` | Get the latest version of a test case by its case reference number. | `projectKey`, `id` | Entities › View (`read_entity`) |
+| `list_cases` | List the latest version of each test case in a project, newest first. Filter by name, priority, tag or folder. | `projectKey`, `limit`?, `offset`?, `q`?, `priority`?, `tag`?, `folderUid`?, `includeSubfolders`? | Entities › View (`read_entity`) |
+| `get_case` | Get the latest version of a test case by its case reference number. | `projectKey`, `caseRef` | Entities › View (`read_entity`) |
 | `create_cases` | Create one or more test cases. `data` is an array of cases; `parentId` is the folder ID. | `projectKey`, `data` | Entities › Create / Edit (`write_entity`) |
-| `update_case` | Update a test case in place. Only the fields given in `data` change. | `projectKey`, `id`, `data` | Entities › Create / Edit (`write_entity`) |
-| `delete_case` | Delete a test case by its `uid`. | `projectKey`, `id` | Entities › Delete (`delete_entity`) |
+| `update_case` | Update a test case by its `caseRef`. Every update creates a new version (with a new `uid`); fields not given in `data` are carried over from the previous version. | `projectKey`, `caseRef`, `data` | Entities › Create / Edit (`write_entity`) |
+| `delete_case` | Delete one version of a test case, given that version's `versionUid`. | `projectKey`, `versionUid` | Entities › Delete (`delete_entity`) |
 
 #### Shared steps
 
@@ -211,7 +236,7 @@ The tools below require the listed API key permission. "Membership only" means a
 | Tool | Description | Arguments | Required permission |
 | --- | --- | --- | --- |
 | `list_milestones` | List the milestones in a project, optionally filtered by name. | `projectKey`, `limit`?, `offset`?, `q`? | Entities › View (`read_entity`) |
-| `get_milestone` | Get a milestone by ID. | `projectKey`, `id` | Entities › View (`read_entity`) |
+| `get_milestone` | Get a milestone by ID, including the UIDs of its linked plans, runs and tags. | `projectKey`, `id` | Entities › View (`read_entity`) |
 | `create_milestone` | Create a milestone. | `projectKey`, `data` | Entities › Create / Edit (`write_entity`) |
 | `update_milestone` | Update a milestone. Only the fields given in `data` change. | `projectKey`, `id`, `data` | Entities › Create / Edit (`write_entity`) |
 | `delete_milestone` | Delete a milestone. | `projectKey`, `id` | Entities › Delete (`delete_entity`) |
@@ -221,7 +246,7 @@ The tools below require the listed API key permission. "Membership only" means a
 | Tool | Description | Arguments | Required permission |
 | --- | --- | --- | --- |
 | `list_plans` | List the test plans in a project. Archived plans are excluded unless `archived` is true. | `projectKey`, `limit`?, `offset`?, `status`?, `priority`?, `minCreatedAt`?, `maxCreatedAt`?, `archived`? | Entities › View (`read_entity`) |
-| `get_plan` | Get a test plan by ID. | `projectKey`, `id` | Entities › View (`read_entity`) |
+| `get_plan` | Get a test plan by ID, including its runs, milestones and tags. | `projectKey`, `id` | Entities › View (`read_entity`) |
 | `create_plan` | Create a test plan. | `projectKey`, `data` | Entities › Create / Edit (`write_entity`) |
 | `update_plan` | Update a test plan. Only the fields given in `data` change. | `projectKey`, `id`, `data` | Entities › Create / Edit (`write_entity`) |
 | `delete_plan` | Delete a test plan. | `projectKey`, `id` | Entities › Delete (`delete_entity`) |
@@ -230,9 +255,9 @@ The tools below require the listed API key permission. "Membership only" means a
 
 | Tool | Description | Arguments | Required permission |
 | --- | --- | --- | --- |
-| `list_runs` | List the test runs in a project. | `projectKey`, `limit`?, `offset`? | Activities › View (`read_activity`) |
-| `get_run` | Get a test run by ID. | `projectKey`, `id` | Activities › View (`read_activity`) |
-| `create_run` | Create a test run containing existing test cases (`caseUids`). | `projectKey`, `data` | Entities › Create / Edit (`write_entity`) |
+| `list_runs` | List the test runs in a project, newest first, optionally filtered by name. | `projectKey`, `limit`?, `offset`?, `q`? | Activities › View (`read_activity`) |
+| `get_run` | Get a test run by ID, including the UIDs of its linked milestones, plans and tags. | `projectKey`, `id` | Activities › View (`read_activity`) |
+| `create_run` | Create a test run containing existing test cases, given by reference number (`caseRefs`). | `projectKey`, `data` | Entities › Create / Edit (`write_entity`) |
 | `update_run` | Update a test run, e.g. rename it, change its cases or archive it. | `projectKey`, `id`, `data` | Entities › Create / Edit (`write_entity`) |
 | `delete_run` | Delete a test run. | `projectKey`, `id` | Entities › Create / Edit (`write_entity`) |
 
@@ -240,7 +265,7 @@ The tools below require the listed API key permission. "Membership only" means a
 
 | Tool | Description | Arguments | Required permission |
 | --- | --- | --- | --- |
-| `list_executions` | List the test executions in a project. | `projectKey`, `limit`?, `offset`? | Activities › View (`read_activity`) |
+| `list_executions` | List test executions in a project; pass `testRunUid` to list one run's executions. | `projectKey`, `limit`?, `offset`?, `testRunUid`? | Activities › View (`read_activity`) |
 | `get_execution` | Get a test execution by ID. | `projectKey`, `id` | Activities › View (`read_activity`) |
 | `create_execution` | Add a test case (`testCaseUid`) to a test run (`testRunUid`) as a new execution. | `projectKey`, `data` | Activities › Create / Edit (`write_activity`) |
 | `update_execution` | Update a test execution, e.g. its status, assignee (`assignedTo`) or steps. | `projectKey`, `id`, `data` | Activities › Create / Edit (`write_activity`) |
