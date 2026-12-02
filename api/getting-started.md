@@ -2,6 +2,13 @@
 
 TestFiesta provides a RESTful API that allows you to programmatically interact with your test cases, test runs, and other resources. This guide will help you get started with using our API.
 
+TestFiesta also offers:
+
+* A [TestRail API Shim](testrail-api-shim.md), so existing TestRail scripts work unchanged.
+* An [MCP Server](mcp-server.md), so AI assistants and agents such as Claude, Cursor and VS Code can work with your TestFiesta data.
+
+All three use the same API tokens.
+
 ## Authentication
 
 All API requests must be authenticated using an API token. This token should be included in the `Authorization` header of your HTTP requests using the Bearer authentication scheme:
@@ -83,3 +90,4 @@ Here is the example response:
 ## Next Steps
 
 * Check out our [API Endpoints](api-endpoints.md) documentation for detailed information about available endpoints.
+* Connect an AI assistant with the [MCP Server](mcp-server.md).

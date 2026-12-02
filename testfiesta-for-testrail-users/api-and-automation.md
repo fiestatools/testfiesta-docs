@@ -19,10 +19,16 @@ description: >-
 * **Benefits:** Unifies automated (e.g., Selenium, Cypress) and manual results; supports GitHub Actions for CI/CD; enables data export for custom analytics.
 * **For TestRail Users:** Tacotruck simplifies automation compared to TestRail’s scripting-heavy API, with pre-built pipeline support.
 
+## AI Assistants (MCP)
+
+* **Overview:** TestFiesta's [MCP Server](../api/mcp-server.md) lets AI assistants and agents (Claude, Cursor, VS Code, and other Model Context Protocol clients) read and manage projects, test cases, runs, plans, milestones and results.
+* **Setup:** Create an API key with the permissions the assistant should have, then add `https://api.testfiesta.com/mcp/{handle}` to your MCP client with the key as a bearer token.
+* **For TestRail Users:** Instead of writing API scripts, describe what you want (e.g. "create a run from every high-priority case in project WEB") and the assistant calls TestFiesta for you, within your key's permissions.
+
 ## Data Management
 
 * **Policies:** In Admin > Data, set auto-archive/delete rules for entities (e.g., runs, plans) based on inactivity (e.g., archive after 20 days). Schedule jobs off-peak.
 * **Benefits:** Prevents database bloat, ensuring scalability for automation-heavy workflows.
 * **For TestRail Users:** Unlike TestRail, TestFiesta’s policies optimize performance for large datasets.
 
-TestFiesta’s tacotruck and data management make it a flexible alternative to TestRail’s automation.
+TestFiesta’s tacotruck, MCP server and data management make it a flexible alternative to TestRail’s automation.

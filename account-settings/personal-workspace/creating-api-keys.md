@@ -58,4 +58,8 @@ Once you have securely stored your API key, confirm you have done so by clicking
 
 <figure><img src="../../.gitbook/assets/API-1.png" alt=""><figcaption></figcaption></figure>
 
+{% hint style="info" %}
+API keys work with the [Core API](../../api/getting-started.md), the [TestRail API Shim](../../api/testrail-api-shim.md) and the [MCP Server](../../api/mcp-server.md) for AI assistants. A key's permissions limit what any of them can do, so give each integration its own key with only the permissions it needs.
+{% endhint %}
+
 You now know how to create API Keys! The next page will address Notification settings.&#x20;
